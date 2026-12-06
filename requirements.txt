@@ -1,0 +1,5 @@
+numpy>=1.26.0
+Pillow>=10.0.0
+# Optional GPU/production integrations (install in .venv when training real YOLO / PyTorch models):
+# torch>=2.4.0
+# ultralytics>=8.3.0

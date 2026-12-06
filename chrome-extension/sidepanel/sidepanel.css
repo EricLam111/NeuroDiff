@@ -1,0 +1,253 @@
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --ink: #131b24;
+  --muted: #4b5a6b;
+  --line: #d4dde8;
+  --run-a: #1b5e9e;
+  --run-b: #c2410c;
+  --danger: #b91c1c;
+  --ok: #0f766e;
+  --warn: #b45309;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.sp-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.sp-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sp-brand h1 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.sp-status {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.sp-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px 24px;
+}
+
+.sp-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px;
+}
+
+.sp-card h2 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.sp-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.sp-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.sp-row {
+  display: flex;
+  gap: 6px;
+}
+
+input[type="url"],
+select {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  padding: 5px 7px;
+  border: 1px solid #b6c4d4;
+  border-radius: 4px;
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.sp-btn-ghost,
+.sp-btn-primary,
+.sp-quick-btn {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 4px;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+
+.sp-btn-ghost {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid #b6c4d4;
+}
+
+.sp-btn-primary {
+  background: var(--run-a);
+  color: #ffffff;
+  border: 1px solid var(--run-a);
+}
+
+.sp-hint {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.sp-scan-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 8px;
+  font-size: 12px;
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.sp-verdict {
+  padding: 8px;
+  border-radius: 4px;
+  border-left: 3px solid var(--run-a);
+  background: var(--bg);
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.sp-verdict.shortcut_trap {
+  border-left-color: var(--danger);
+  background: #fef5f5;
+}
+
+.sp-verdict.genuine_improvement {
+  border-left-color: var(--ok);
+  background: #f1fbf9;
+}
+
+.sp-verdict.tradeoff_warning {
+  border-left-color: var(--warn);
+  background: #fff9ec;
+}
+
+.sp-kpis {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.sp-kpi {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 6px 8px;
+}
+
+.sp-kpi-k {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.sp-kpi-v {
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.sp-alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sp-alert {
+  font-size: 11.5px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+}
+
+.sp-alert.critical {
+  border-color: #f3b5b5;
+  color: var(--danger);
+  background: #fff1f1;
+}
+
+.sp-alert.warning {
+  border-color: #f2cf94;
+  color: var(--warn);
+  background: #fff8eb;
+}
+
+.sp-alert.positive {
+  border-color: #a6dfd8;
+  color: var(--ok);
+  background: #edfaf8;
+}
+
+.sp-quick-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.sp-quick-btn {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  text-align: left;
+  padding: 7px 8px;
+}
+
+.sp-quick-btn:hover {
+  border-color: var(--run-a);
+  background: #eef5fc;
+}
+
+.sp-action-msg {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--run-a);
+  font-family: "IBM Plex Mono", Consolas, monospace;
+}

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuroDiff — 通用 AI / YOLO 训练因果差分显微镜</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+        <rect x="1" y="1" width="26" height="26" rx="6" fill="#131B24" stroke="#1B5E9E" stroke-width="1.5"/>
+        <path d="M5 20 L12 15 L18 11 L23 8" fill="none" stroke="#3898EC" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M5 20 L12 15 L18 17.5 L23 20" fill="none" stroke="#EA580C" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="12" cy="15" r="2.2" fill="#F8FAFC"/>
+      </svg>
+      <div>
+        <h1 class="brand-title">NeuroDiff</h1>
+        <p class="brand-sub" data-i18n="subtitle">通用 AI / YOLO 训练微调敏感度与因果测谎工作台</p>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="run-selector-wrap">
+        <label for="run-select" data-i18n="active_experiment">当前实验</label>
+        <select id="run-select" aria-label="Select saved twin run"></select>
+      </div>
+
+      <div class="mode-toggle" role="group" aria-label="Chart comparison mode">
+        <button type="button" id="mode-overlay" class="seg-btn active" data-i18n="mode_overlay">叠加对比 A/B</button>
+        <button type="button" id="mode-delta" class="seg-btn" data-i18n="mode_delta">纯差值 Δ(B−A)</button>
+      </div>
+
+      <button type="button" id="open-integration-btn" class="ghost-btn" data-i18n="btn_integrate">YOLO 接入代码</button>
+      <button type="button" id="lang-toggle" class="ghost-btn" aria-label="Switch language">EN / 中文</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Bench: Micro-Setting Perturbation Controls -->
+    <aside class="control-bench" aria-label="Twin-Run Perturbation Controls">
+      <section class="bench-block">
+        <h2 class="bench-heading" data-i18n="preset_heading">经典微调陷阱预设</h2>
+        <div id="preset-list" class="preset-list"></div>
+      </section>
+
+      <section class="bench-block">
+        <h2 class="bench-heading" data-i18n="custom_heading">单变量微调对比（耦合随机种子）</h2>
+        <form id="twin-form" class="twin-form">
+          <div class="field-row">
+            <label for="param-select" data-i18n="label_param">改动参数</label>
+            <select id="param-select">
+              <option value="mosaic">mosaic (背景混合增强)</option>
+              <option value="cls_gain">cls_gain (分类损失权重)</option>
+              <option value="weight_decay">weight_decay (权重衰减)</option>
+              <option value="lr0">lr0 (初始学习率)</option>
+              <option value="box_gain">box_gain (框回归权重)</option>
+            </select>
+          </div>
+
+          <div class="twin-inputs">
+            <div class="field-col">
+              <label for="val-baseline" class="tag-a" data-i18n="label_val_a">基准 A</label>
+              <input id="val-baseline" type="number" step="any" value="0.85" required>
+            </div>
+            <div class="field-col">
+              <label for="val-perturbed" class="tag-b" data-i18n="label_val_b">微调 B</label>
+              <input id="val-perturbed" type="number" step="any" value="0.0" required>
+            </div>
+          </div>
+
+          <div class="twin-inputs">
+            <div class="field-col">
+              <label for="val-shortcut" data-i18n="label_shortcut">背景捷径强度</label>
+              <input id="val-shortcut" type="number" min="0" max="1" step="0.05" value="0.88">
+            </div>
+            <div class="field-col">
+              <label for="val-epochs" data-i18n="label_epochs">训练轮数</label>
+              <input id="val-epochs" type="number" min="8" max="40" step="2" value="24">
+            </div>
+          </div>
+
+          <button type="submit" id="run-twin-btn" class="primary-btn" data-i18n="btn_run_twin">运行实时孪生训练对比</button>
+          <div id="run-progress" class="run-progress" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section class="bench-block">
+        <h2 class="bench-heading" data-i18n="config_diff_heading">当前实验完整参数对比</h2>
+        <dl id="config-diff-list" class="config-diff-list"></dl>
+      </section>
+    </aside>
+
+    <!-- Main Stage: Diagnosis Strip + 5-Channel Oscilloscope + Tabbed Deep Dive -->
+    <section class="main-stage">
+      <!-- Automated Causal Verdict Banner -->
+      <section id="verdict-banner" class="verdict-banner" aria-live="polite">
+        <div class="verdict-head">
+          <span id="verdict-badge" class="verdict-badge">READY</span>
+          <h2 id="verdict-title" class="verdict-title">正在加载孪生实验...</h2>
+        </div>
+        <p id="verdict-summary" class="verdict-summary"></p>
+        <div id="verdict-alerts" class="verdict-alerts"></div>
+      </section>
+
+      <!-- Synchronized Epoch Scrubber & Legend Bar -->
+      <section class="scrubber-bar" aria-label="Epoch Scrubber">
+        <div class="legend-group">
+          <span class="legend-item"><i class="swatch swatch-a"></i><span id="legend-a">Run A (基准)</span></span>
+          <span class="legend-item"><i class="swatch swatch-b"></i><span id="legend-b">Run B (微调)</span></span>
+          <span class="legend-item"><i class="swatch swatch-delta"></i><span data-i18n="legend_delta">Δ(B − A)</span></span>
+        </div>
+        <div class="scrubber-control">
+          <label for="epoch-slider" data-i18n="epoch_label">同步观测轮次</label>
+          <input type="range" id="epoch-slider" min="1" max="24" value="24">
+          <output id="epoch-readout" for="epoch-slider" class="mono">Epoch 24 / 24</output>
+        </div>
+      </section>
+
+      <!-- 5-Channel Differential Oscilloscope -->
+      <section class="oscilloscope-grid" aria-label="5-Channel Sensitivity Curves">
+        <article class="scope-panel" data-metric="map50">
+          <header class="scope-header">
+            <div>
+              <h3 data-i18n="chart_map">1. 表面指标 mAP@50</h3>
+              <p class="scope-hint" data-i18n="hint_map">传统面板只看这里，容易被捷径假象误导</p>
+            </div>
+            <div class="scope-readout mono" id="readout-map50">--</div>
+          </header>
+          <svg id="chart-map50" class="scope-svg" viewBox="0 0 420 165" role="img" aria-label="mAP50 curve"></svg>
+        </article>
+
+        <article class="scope-panel" data-metric="faithfulness">
+          <header class="scope-header">
+            <div>
+              <h3 data-i18n="chart_faith">2. 前景因果忠实度 S_faithful</h3>
+              <p class="scope-hint" data-i18n="hint_faith">方案 2 核心：替换背景后是否仍靠目标几何识别</p>
+            </div>
+            <div class="scope-readout mono" id="readout-faithfulness">--</div>
+          </header>
+          <svg id="chart-faithfulness" class="scope-svg" viewBox="0 0 420 165" role="img" aria-label="Faithfulness curve"></svg>
+        </article>
+
+        <article class="scope-panel" data-metric="llc">
+          <header class="scope-header">
+            <div>
+              <h3 data-i18n="chart_llc">3. 局部学习系数 LLC (λ̂)</h3>
+              <p class="scope-hint" data-i18n="hint_llc">方案 1 核心：低值=紧致泛化盆地，高值=尖锐死记硬背</p>
+            </div>
+            <div class="scope-readout mono" id="readout-llc">--</div>
+          </header>
+          <svg id="chart-llc" class="scope-svg" viewBox="0 0 420 165" role="img" aria-label="LLC complexity curve"></svg>
+        </article>
+
+        <article class="scope-panel" data-metric="grad_cos_box_cls">
+          <header class="scope-header">
+            <div>
+              <h3 data-i18n="chart_grad">4. 多任务梯度冲突 cos(∇Box, ∇Cls)</h3>
+              <p class="scope-hint" data-i18n="hint_grad">虚线下方 (&lt;0) 表示定位框回归与分类在颈部互相拆台</p>
+            </div>
+            <div class="scope-readout mono" id="readout-grad_cos_box_cls">--</div>
+          </header>
+          <svg id="chart-grad_cos_box_cls" class="scope-svg" viewBox="0 0 420 165" role="img" aria-label="Gradient conflict curve"></svg>
+        </article>
+
+        <article class="scope-panel scope-panel-wide" data-metric="layer_cka">
+          <header class="scope-header">
+            <div>
+              <h3 data-i18n="chart_cka">5. 逐层表征分化曲线 ΔCKA = 1 − CKA(Run A, Run B)</h3>
+              <p class="scope-hint" data-i18n="hint_cka">精确定位“微小参数改动”从第几轮、在哪一层（Stem / C2f / Neck / Head）引发蝴蝶效应</p>
+            </div>
+            <div class="scope-readout mono" id="readout-layer_cka">--</div>
+          </header>
+          <svg id="chart-layer_cka" class="scope-svg" viewBox="0 0 860 175" role="img" aria-label="Layer Delta CKA curve"></svg>
+        </article>
+      </section>
+
+      <!-- Bottom Deep-Dive Tabbed Deck (Modern Web Guidance Tabs Pattern) -->
+      <section class="tabs-deck">
+        <div class="tablist" role="tablist" aria-label="Deep dive inspection panels">
+          <button type="button" role="tab" id="tab-canary" aria-selected="true" data-i18n="tab_canary">金丝雀反事实视觉验证</button>
+          <button type="button" role="tab" id="tab-sae" aria-selected="false" data-i18n="tab_sae">SAE 通道结晶与层级分化</button>
+          <button type="button" role="tab" id="tab-ledger" aria-selected="false" data-i18n="tab_ledger">超参敏感度实验台账</button>
+        </div>
+
+        <!-- Panel 1: Canary Counterfactual Visual Lab -->
+        <div role="tabpanel" id="panel-canary" aria-labelledby="tab-canary">
+          <div class="tabpanel-body">
+            <p class="panel-desc" data-i18n="canary_desc">
+              绿框为真实标注（GT），蓝框为基准 Run A 预测，铜橙框为微调 Run B 预测。对比“原图”与“替换背景图”即可直观抓出依赖背景捷径的伪高分模型。
+            </p>
+            <div id="canary-grid" class="canary-grid"></div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Layer Drift & Online SAE Channel Crystallization -->
+        <div role="tabpanel" id="panel-sae" aria-labelledby="tab-sae" hidden="until-found">
+          <div class="tabpanel-body">
+            <div class="sae-split">
+              <div class="sae-card">
+                <h4 data-i18n="sae_layer_title">当前轮次逐层表征分叉（ΔCKA）</h4>
+                <div id="layer-bars" class="layer-bars"></div>
+              </div>
+              <div class="sae-card">
+                <h4 data-i18n="sae_channel_title">颈部在线 SAE 特征结晶度与失活率</h4>
+                <div id="sae-comparison" class="sae-comparison"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 3: Responsive Hyperparameter Sensitivity Ledger -->
+        <div role="tabpanel" id="panel-ledger" aria-labelledby="tab-ledger" hidden="until-found">
+          <div class="tabpanel-body">
+            <div tabindex="0" role="region" aria-labelledby="ledger-caption" class="table-wrapper">
+              <table class="ledger-table">
+                <caption id="ledger-caption" data-i18n="ledger_caption">已记录的孪生对比实验与超参敏感度结论（点击任意行载入）</caption>
+                <thead>
+                  <tr>
+                    <th data-i18n="col_exp">实验名称</th>
+                    <th data-i18n="col_param">改动设置</th>
+                    <th data-i18n="col_map">ΔmAP</th>
+                    <th data-i18n="col_faith">Δ忠实度</th>
+                    <th data-i18n="col_llc">ΔLLC</th>
+                    <th data-i18n="col_layer">最大分化层</th>
+                    <th data-i18n="col_verdict">因果判定</th>
+                  </tr>
+                </thead>
+                <tbody id="ledger-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Native Modal Dialog (Modern Web Guidance Dialog Pattern) -->
+  <dialog id="integration-modal" closedby="any" aria-labelledby="modal-title">
+    <div class="modal-inner">
+      <div class="modal-head">
+        <h1 id="modal-title" data-i18n="modal_title">3 行代码接入真实 Ultralytics YOLO / PyTorch 训练</h1>
+        <form method="dialog">
+          <button type="submit" value="close" class="ghost-btn" autofocus data-i18n="btn_close">关闭</button>
+        </form>
+      </div>
+      <p class="modal-lead" data-i18n="modal_lead">
+        保持当前 NeuroDiff 服务运行在 <code>http://127.0.0.1:8765</code>，将以下回调加入你的 RTX 3060 / GPU 训练脚本，实时曲线会自动汇入本工作台与 Chrome 侧边栏：
+      </p>
+      <h2 class="code-title">1. Ultralytics YOLO (YOLOv8 / YOLO11 / YOLO26)</h2>
+      <pre class="code-block"><code>from ultralytics import YOLO
+from neurodiff.integrations import attach_neurodiff_to_yolo
+
+# Run A (Baseline)
+m_a = YOLO("yolo11n.pt")
+attach_neurodiff_to_yolo(m_a, twin_id="my_yolo_mosaic_test", role="baseline")
+m_a.train(data="coco128.yaml", epochs=30, seed=2026, mosaic=1.0)
+
+# Run B (1 tiny setting changed: mosaic=0.4)
+m_b = YOLO("yolo11n.pt")
+attach_neurodiff_to_yolo(m_b, twin_id="my_yolo_mosaic_test", role="perturbed")
+m_b.train(data="coco128.yaml", epochs=30, seed=2026, mosaic=0.4)</code></pre>
+
+      <h2 class="code-title">2. 任意 PyTorch 模型（ResNet / ViT / Transformer）</h2>
+      <pre class="code-block"><code>from neurodiff.integrations import NeuroDiffPyTorchProbe
+
+probe = NeuroDiffPyTorchProbe(
+    model, layer_names=["layer2", "layer3", "layer4", "head"],
+    run_id="vit_wd_diff", role="perturbed", server_url="http://127.0.0.1:8765"
+)
+# 每个 epoch 结束后用 16 张金丝雀样本采集（训练耗时开销 &lt; 3%）
+acts = probe.capture_canary_activations(canary_images)
+probe.log_epoch(epoch, {"map50": val_acc, "val_loss": val_loss}, canary_acts=acts)</code></pre>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

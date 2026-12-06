@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuroDiff Companion</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header class="sp-header">
+    <div class="sp-brand">
+      <img src="../icons/icon-48.png" width="24" height="24" alt="NeuroDiff logo">
+      <div>
+        <h1>NeuroDiff 侧边显微镜</h1>
+        <p id="conn-status" class="sp-status">正在连接本地工作台...</p>
+      </div>
+    </div>
+    <button type="button" id="refresh-btn" class="sp-btn-ghost">刷新</button>
+  </header>
+
+  <main class="sp-main">
+    <section class="sp-card">
+      <label for="server-url" class="sp-label">本地 NeuroDiff 服务地址</label>
+      <div class="sp-row">
+        <input id="server-url" type="url" value="http://127.0.0.1:8765">
+        <button type="button" id="save-url-btn" class="sp-btn-ghost">保存</button>
+      </div>
+    </section>
+
+    <section class="sp-card">
+      <div class="sp-card-head">
+        <h2>当前标签页超参扫描</h2>
+        <button type="button" id="scan-tab-btn" class="sp-btn-primary">扫描当前页面</button>
+      </div>
+      <p class="sp-hint">支持 TensorBoard、W&amp;B、Ultralytics HUB、Colab、Kaggle 与 NeuroDiff 页面。</p>
+      <div id="tab-scan-result" class="sp-scan-box">点击“扫描当前页面”提取可见超参并标出敏感项。</div>
+    </section>
+
+    <section class="sp-card">
+      <div class="sp-card-head">
+        <h2>实时孪生实验诊断</h2>
+        <select id="sp-run-select" aria-label="Select twin run"></select>
+      </div>
+      <div id="sp-verdict" class="sp-verdict">等待连接到本地实验数据...</div>
+      <div id="sp-kpis" class="sp-kpis"></div>
+      <div id="sp-alerts" class="sp-alerts"></div>
+    </section>
+
+    <section class="sp-card">
+      <h2>快速触发单变量对比</h2>
+      <div class="sp-quick-grid">
+        <button type="button" class="sp-quick-btn" data-preset="mosaic_shortcut">测试 Mosaic 捷径陷阱</button>
+        <button type="button" class="sp-quick-btn" data-preset="cls_gain_conflict">测试 Cls 梯度冲突</button>
+        <button type="button" class="sp-quick-btn" data-preset="weight_decay_phase">测试 Weight Decay 相变</button>
+        <button type="button" class="sp-quick-btn" data-preset="lr_overshoot">测试激进学习率坍塌</button>
+      </div>
+      <div id="sp-action-msg" class="sp-action-msg" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
