@@ -7,6 +7,8 @@ from .probes import (
 )
 from .telemetry import RunStore, analyze_twin_diff
 from .rng import CoupledSeedLocker
+from .advisor import recommend_best_changes
+from .controller import TrainingControlPlane
 
 __all__ = [
     "linear_cka",
@@ -17,4 +19,6 @@ __all__ = [
     "RunStore",
     "analyze_twin_diff",
     "CoupledSeedLocker",
+    "recommend_best_changes",
+    "TrainingControlPlane",
 ]

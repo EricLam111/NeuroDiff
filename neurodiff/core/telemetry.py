@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
+import threading
+import uuid
 from typing import Any, Dict, List, Optional
 
 
@@ -195,30 +198,39 @@ def analyze_twin_diff(twin_payload: Dict[str, Any]) -> Dict[str, Any]:
 
 
 class RunStore:
-    """File-backed store for Twin-Run telemetry JSON artifacts."""
+    """Thread-safe atomic file-backed store for Twin-Run telemetry JSON artifacts."""
 
     def __init__(self, root_dir: Path | str) -> None:
         self.root = Path(root_dir)
         self.root.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.RLock()
 
     def save_twin_run(self, payload: Dict[str, Any]) -> Path:
         run_id = payload["id"]
         path = self.root / f"{run_id}.json"
-        path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        raw = json.dumps(payload, ensure_ascii=False, indent=2)
+        with self._lock:
+            tmp = self.root / f".{run_id}.{uuid.uuid4().hex[:6]}.tmp"
+            tmp.write_text(raw, encoding="utf-8")
+            os.replace(tmp, path)
         return path
 
     def load_twin_run(self, run_id: str) -> Optional[Dict[str, Any]]:
         safe_id = "".join(ch for ch in run_id if ch.isalnum() or ch in ("-", "_"))
         path = self.root / f"{safe_id}.json"
-        if not path.exists():
-            return None
-        return json.loads(path.read_text(encoding="utf-8"))
+        with self._lock:
+            if not path.exists():
+                return None
+            return json.loads(path.read_text(encoding="utf-8"))
 
     def list_runs(self) -> List[Dict[str, Any]]:
         items: List[Dict[str, Any]] = []
-        for path in sorted(self.root.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True):
+        with self._lock:
+            paths = sorted(self.root.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+        for path in paths:
             try:
-                data = json.loads(path.read_text(encoding="utf-8"))
+                with self._lock:
+                    data = json.loads(path.read_text(encoding="utf-8"))
                 diag = data.get("diagnosis", {})
                 items.append(
                     {

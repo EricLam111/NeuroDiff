@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NeuroDiff Companion</title>
+  <title>NeuroDiff Live Companion</title>
   <link rel="stylesheet" href="sidepanel.css">
 </head>
 <body>
@@ -11,34 +11,57 @@
     <div class="sp-brand">
       <img src="../icons/icon-48.png" width="24" height="24" alt="NeuroDiff logo">
       <div>
-        <h1>NeuroDiff 侧边显微镜</h1>
-        <p id="conn-status" class="sp-status">正在连接本地工作台...</p>
+        <h1>NeuroDiff 实时训练方向盘</h1>
+        <p id="conn-status" class="sp-status">正在连接本地控制面...</p>
       </div>
     </div>
     <button type="button" id="refresh-btn" class="sp-btn-ghost">刷新</button>
   </header>
 
   <main class="sp-main">
-    <section class="sp-card">
-      <label for="server-url" class="sp-label">本地 NeuroDiff 服务地址</label>
-      <div class="sp-row">
-        <input id="server-url" type="url" value="http://127.0.0.1:8765">
-        <button type="button" id="save-url-btn" class="sp-btn-ghost">保存</button>
+    <!-- Live Active Training & Steering Control Card -->
+    <section class="sp-card sp-live-card">
+      <div class="sp-card-head">
+        <h2>⚡ 实时训练热控（Live Steering）</h2>
+        <span id="sp-live-badge" class="sp-badge idle">IDLE</span>
       </div>
+      <div id="sp-live-summary" class="sp-hint">当前无运行中训练；可点击下方预设或由 AI Agent 自动接入。</div>
+
+      <div class="sp-transport">
+        <button type="button" id="sp-pause-btn" class="sp-btn-ghost" disabled>暂停</button>
+        <button type="button" id="sp-rollback-btn" class="sp-btn-ghost" disabled>快照悔棋</button>
+        <button type="button" id="sp-mode-btn" class="sp-btn-ghost" disabled>模式: 顾问</button>
+      </div>
+
+      <!-- Top Best-Change AI Prescription -->
+      <div id="sp-rec-box" class="sp-rec-box" hidden>
+        <div class="sp-rec-head">
+          <span id="sp-rec-cause" class="sp-rec-cause">ADVICE</span>
+          <span id="sp-rec-conf" class="sp-rec-conf"></span>
+        </div>
+        <div id="sp-rec-title" class="sp-rec-title"></div>
+        <div id="sp-rec-rationale" class="sp-rec-rationale"></div>
+        <div id="sp-rec-chips" class="sp-rec-chips"></div>
+        <button type="button" id="sp-apply-rec-btn" class="sp-btn-accent">⚡ 一键采纳最佳改动</button>
+      </div>
+
+      <!-- Manual Mid-Training Hot-Patch Inputs -->
+      <form id="sp-hotpatch-form" class="sp-hotpatch-form">
+        <div class="sp-hp-grid">
+          <label>mosaic <input id="sp-hp-mosaic" type="number" min="0" max="1" step="0.05" value="0.85"></label>
+          <label>lr0 <input id="sp-hp-lr0" type="number" min="0.0005" max="0.1" step="0.001" value="0.012"></label>
+          <label>cls_gain <input id="sp-hp-cls" type="number" min="0.1" max="10" step="0.1" value="1.0"></label>
+          <label>weight_decay <input id="sp-hp-wd" type="number" min="0" max="0.5" step="0.001" value="0.002"></label>
+        </div>
+        <button type="submit" id="sp-hotpatch-btn" class="sp-btn-primary" disabled>热更新参数到当前训练</button>
+      </form>
+      <div id="sp-action-msg" class="sp-action-msg" aria-live="polite"></div>
     </section>
 
+    <!-- Run Diagnosis Inspector -->
     <section class="sp-card">
       <div class="sp-card-head">
-        <h2>当前标签页超参扫描</h2>
-        <button type="button" id="scan-tab-btn" class="sp-btn-primary">扫描当前页面</button>
-      </div>
-      <p class="sp-hint">支持 TensorBoard、W&amp;B、Ultralytics HUB、Colab、Kaggle 与 NeuroDiff 页面。</p>
-      <div id="tab-scan-result" class="sp-scan-box">点击“扫描当前页面”提取可见超参并标出敏感项。</div>
-    </section>
-
-    <section class="sp-card">
-      <div class="sp-card-head">
-        <h2>实时孪生实验诊断</h2>
+        <h2>实验因果诊断</h2>
         <select id="sp-run-select" aria-label="Select twin run"></select>
       </div>
       <div id="sp-verdict" class="sp-verdict">等待连接到本地实验数据...</div>
@@ -46,15 +69,34 @@
       <div id="sp-alerts" class="sp-alerts"></div>
     </section>
 
+    <!-- Active Tab Hyperparameter Scanner -->
     <section class="sp-card">
-      <h2>快速触发单变量对比</h2>
-      <div class="sp-quick-grid">
-        <button type="button" class="sp-quick-btn" data-preset="mosaic_shortcut">测试 Mosaic 捷径陷阱</button>
-        <button type="button" class="sp-quick-btn" data-preset="cls_gain_conflict">测试 Cls 梯度冲突</button>
-        <button type="button" class="sp-quick-btn" data-preset="weight_decay_phase">测试 Weight Decay 相变</button>
-        <button type="button" class="sp-quick-btn" data-preset="lr_overshoot">测试激进学习率坍塌</button>
+      <div class="sp-card-head">
+        <h2>当前标签页超参扫描</h2>
+        <button type="button" id="scan-tab-btn" class="sp-btn-primary">扫描页面</button>
       </div>
-      <div id="sp-action-msg" class="sp-action-msg" aria-live="polite"></div>
+      <p class="sp-hint">支持 TensorBoard、W&amp;B、Ultralytics HUB、Colab、Kaggle 与本地工作台。</p>
+      <div id="tab-scan-result" class="sp-scan-box">点击“扫描页面”提取可见超参并标出敏感项。</div>
+    </section>
+
+    <!-- Quick Start Live Steerable Scenarios -->
+    <section class="sp-card">
+      <h2>一键启动实时可控演示训练</h2>
+      <div class="sp-quick-grid">
+        <button type="button" class="sp-quick-btn" data-preset="mosaic_shortcut">Live: Mosaic 捷径陷阱</button>
+        <button type="button" class="sp-quick-btn" data-preset="cls_gain_conflict">Live: Cls 梯度冲突</button>
+        <button type="button" class="sp-quick-btn" data-preset="lr_overshoot">Live: 激进 LR 坍塌</button>
+        <button type="button" class="sp-quick-btn" data-preset="weight_decay_phase">Live: Weight Decay 相变</button>
+      </div>
+    </section>
+
+    <!-- Local Control Plane Settings -->
+    <section class="sp-card">
+      <label for="server-url" class="sp-label">本地 NeuroDiff 控制面地址</label>
+      <div class="sp-row">
+        <input id="server-url" type="url" value="http://127.0.0.1:8765">
+        <button type="button" id="save-url-btn" class="sp-btn-ghost">保存</button>
+      </div>
     </section>
   </main>
 

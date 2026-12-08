@@ -1,20 +1,34 @@
 const I18N = {
   zh: {
-    subtitle: "通用 AI / YOLO 训练微调敏感度与因果测谎工作台",
+    subtitle: "通用 AI / YOLO 训练微调敏感度、实时热控与因果测谎工作台",
     active_experiment: "当前实验",
     mode_overlay: "叠加对比 A/B",
     mode_delta: "纯差值 Δ(B−A)",
-    btn_integrate: "YOLO 接入代码",
-    preset_heading: "经典微调陷阱预设",
+    btn_integrate: "YOLO / Agent 接入",
+    live_heading: "实时中途热控台（Live Steering）",
+    live_scenario: "实时演示场景",
+    live_mode: "协同模式",
+    live_speed: "每轮节奏 (ms)",
+    btn_start_live: "启动实时可控训练",
+    btn_pause: "暂停",
+    btn_resume: "继续",
+    btn_rollback: "快照悔棋",
+    btn_stop: "停止",
+    hotpatch_title: "中途热改当前训练参数（不重启）",
+    btn_hotpatch: "⚡ 立即热更新参数到运行中模型",
+    preset_heading: "经典微调陷阱预设（快速批跑）",
     custom_heading: "单变量微调对比（耦合随机种子）",
     label_param: "改动参数",
     label_val_a: "基准 A",
     label_val_b: "微调 B",
     label_shortcut: "背景捷径强度",
     label_epochs: "训练轮数",
-    btn_run_twin: "运行实时孪生训练对比",
+    btn_run_twin: "运行快速离线孪生对比",
     config_diff_heading: "当前实验完整参数对比",
+    advisor_heading: "AI 最佳改动处方推荐（Best-Change Advisor）",
+    advisor_sub: "基于实时 5 条因果曲线自动排序 · 支持训练中途一键热应用",
     legend_delta: "Δ(B − A)",
+    legend_pin: "⚡ 中途干预标记",
     epoch_label: "同步观测轮次",
     chart_map: "1. 表面指标 mAP@50",
     hint_map: "传统面板只看这里，容易被捷径假象误导",
@@ -25,13 +39,15 @@ const I18N = {
     chart_grad: "4. 多任务梯度冲突 cos(∇Box, ∇Cls)",
     hint_grad: "虚线下方 (<0) 表示定位框回归与分类在颈部互相拆台",
     chart_cka: "5. 逐层表征分化曲线 ΔCKA = 1 − CKA(Run A, Run B)",
-    hint_cka: "精确定位“微小参数改动”从第几轮、在哪一层（Stem / C2f / Neck / Head）引发蝴蝶效应",
+    hint_cka: "精确定位“微小参数改动”与中途热干预在各层（Stem / C2f / Neck / Head）的传播轨迹",
     tab_canary: "金丝雀反事实视觉验证",
     tab_sae: "SAE 通道结晶与层级分化",
+    tab_interventions: "中途干预与快照回滚日志",
     tab_ledger: "超参敏感度实验台账",
     canary_desc: "绿框为真实标注（GT），蓝框为基准 Run A 预测，铜橙框为微调 Run B 预测。对比“原图”与“替换背景图”即可直观抓出依赖背景捷径的伪高分模型。",
     sae_layer_title: "当前轮次逐层表征分叉（ΔCKA）",
     sae_channel_title: "颈部在线 SAE 特征结晶度与失活率",
+    interventions_desc: "记录每一次训练中途热改参数、AI 处方采纳与快照回滚。点击任意快照可立即悔棋回到干预前的权重与优化器动量状态。",
     ledger_caption: "已记录的孪生对比实验与超参敏感度结论（点击任意行载入）",
     col_exp: "实验名称",
     col_param: "改动设置",
@@ -40,26 +56,40 @@ const I18N = {
     col_llc: "ΔLLC",
     col_layer: "最大分化层",
     col_verdict: "因果判定",
-    modal_title: "3 行代码接入真实 Ultralytics YOLO / PyTorch 训练",
+    modal_title: "接入真实 YOLO / PyTorch 训练与 AI Agent 自动插件",
     btn_close: "关闭",
-    modal_lead: "保持当前 NeuroDiff 服务运行在 http://127.0.0.1:8765，将以下回调加入你的 RTX 3060 / GPU 训练脚本，实时曲线会自动汇入本工作台与 Chrome 侧边栏：",
+    modal_lead: "保持 NeuroDiff 控制面运行在 http://127.0.0.1:8765。训练中途你在本页面或 Chrome 侧边栏改动的参数，会在下一轮 Epoch 间隙毫秒级热注入到正在运行的 GPU 训练器：",
   },
   en: {
-    subtitle: "Universal AI / YOLO Micro-Setting Sensitivity & Causal Faithfulness Lab",
+    subtitle: "Universal AI / YOLO Micro-Setting Sensitivity, Live Steering & Causal Faithfulness Lab",
     active_experiment: "Experiment",
     mode_overlay: "Overlay A vs B",
     mode_delta: "Pure Delta Δ(B−A)",
-    btn_integrate: "YOLO Hook Code",
-    preset_heading: "Curated Hyperparameter Traps",
+    btn_integrate: "YOLO / Agent Hook",
+    live_heading: "Live Mid-Training Steering",
+    live_scenario: "Live Scenario",
+    live_mode: "Control Mode",
+    live_speed: "Epoch Pace (ms)",
+    btn_start_live: "Start Live Steerable Run",
+    btn_pause: "Pause",
+    btn_resume: "Resume",
+    btn_rollback: "Rollback",
+    btn_stop: "Stop",
+    hotpatch_title: "Hot-Swap Settings Mid-Training (Zero Restart)",
+    btn_hotpatch: "⚡ Apply Live Patch Now",
+    preset_heading: "Curated Hyperparameter Traps (Batch)",
     custom_heading: "Single-Setting Twin Perturbation (Coupled Seed)",
     label_param: "Perturbed Param",
     label_val_a: "Baseline A",
     label_val_b: "Perturbed B",
     label_shortcut: "BG Shortcut Bias",
     label_epochs: "Epochs",
-    btn_run_twin: "Run Live Twin-Trajectory Diff",
+    btn_run_twin: "Run Fast Offline Twin Diff",
     config_diff_heading: "Full Hyperparameter Diff",
+    advisor_heading: "Prescriptive Best-Change Advisor",
+    advisor_sub: "Ranked from the 5 live causal curves · 1-click mid-training hot-patch",
     legend_delta: "Δ(B − A)",
+    legend_pin: "⚡ Intervention Pin",
     epoch_label: "Synced Epoch",
     chart_map: "1. Surface Metric mAP@50",
     hint_map: "Standard dashboards stop here and miss shortcut traps",
@@ -70,13 +100,15 @@ const I18N = {
     chart_grad: "4. Multi-Task Gradient Conflict cos(∇Box, ∇Cls)",
     hint_grad: "Below dashed 0 line = box regression and classification fighting inside Neck",
     chart_cka: "5. Layer-by-Layer Representational Drift ΔCKA = 1 − CKA(A, B)",
-    hint_cka: "Pinpoints exact epoch & layer (Stem / C2f / Neck / Head) where the small change takes effect",
+    hint_cka: "Pinpoints exact epoch & layer where small tweaks and live interventions propagate",
     tab_canary: "Canary Counterfactual Visual Lab",
     tab_sae: "SAE Crystallization & Layer Drift",
+    tab_interventions: "Interventions & Rollback Log",
     tab_ledger: "Sensitivity Experiment Ledger",
     canary_desc: "Green = Ground Truth, Cobalt = Run A prediction, Copper = Run B prediction. Compare Original vs. Swapped Background to spot Clever-Hans shortcut models.",
     sae_layer_title: "Layer Divergence at Selected Epoch (ΔCKA)",
     sae_channel_title: "Neck Online SAE Crystallization & Dead Channels",
+    interventions_desc: "Tracks every live hyperparameter hot-patch, AI prescription adoption, and rollback snapshot.",
     ledger_caption: "Recorded Twin-Run sensitivity experiments (click any row to inspect)",
     col_exp: "Experiment",
     col_param: "Setting Diff",
@@ -85,16 +117,16 @@ const I18N = {
     col_llc: "ΔLLC",
     col_layer: "Peak Layer",
     col_verdict: "Causal Verdict",
-    modal_title: "3-Line Integration for Real Ultralytics YOLO / PyTorch",
+    modal_title: "Live YOLO / PyTorch Hooks & AI-Agent Plugin",
     btn_close: "Close",
-    modal_lead: "Keep NeuroDiff running at http://127.0.0.1:8765 and attach this callback to your GPU training script to stream live sensitivity curves here:",
+    modal_lead: "Keep NeuroDiff running at http://127.0.0.1:8765. Live edits from this bench, Chrome Side Panel, or MCP agents hot-patch your running trainer on the next epoch boundary:",
   },
 };
 
 const PARAM_DEFAULTS = {
   mosaic: [0.85, 0.0],
   cls_gain: [0.8, 4.2],
-  weight_decay: [0.0, 0.015],
+  weight_decay: [0.0, 0.35],
   lr0: [0.01, 0.048],
   box_gain: [7.5, 2.5],
 };
@@ -108,11 +140,15 @@ const LAYER_COLORS = {
 
 const state = {
   lang: "zh",
-  mode: "overlay", // 'overlay' | 'delta'
+  mode: "overlay",
   presets: [],
   runsList: [],
   activeRun: null,
   selectedEpoch: 24,
+  liveRunId: null,
+  livePaused: false,
+  liveStatus: "idle",
+  followLatestEpoch: true,
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -124,6 +160,7 @@ function applyI18n() {
     const key = el.getAttribute("data-i18n");
     if (dict[key]) el.textContent = dict[key];
   }
+  updateLiveControlsUi();
   renderPresets();
   renderLedger();
   if (state.activeRun) renderActiveRun();
@@ -141,31 +178,82 @@ async function fetchJson(url, opts) {
 }
 
 async function loadInitialData() {
-  const [presetData, runsData] = await Promise.all([
+  const [presetData, runsData, liveData] = await Promise.all([
     fetchJson("/api/presets"),
     fetchJson("/api/runs"),
+    fetchJson("/api/live/status"),
   ]);
   state.presets = presetData.presets || [];
   state.runsList = runsData.runs || [];
+
+  const activeLive = (liveData.sessions || []).find((s) => s.status === "running" || s.status === "paused");
+  if (activeLive) {
+    state.liveRunId = activeLive.run_id;
+    state.livePaused = Boolean(activeLive.paused);
+    state.liveStatus = activeLive.status;
+  }
+
   renderPresets();
   renderRunSelector();
   renderLedger();
+  updateLiveControlsUi();
 
-  if (state.runsList.length > 0) {
-    await loadRunById(state.runsList[0].id);
+  if (state.liveRunId) {
+    await loadRunById(state.liveRunId, true);
+  } else if (state.runsList.length > 0) {
+    await loadRunById(state.runsList[0].id, false);
   }
 }
 
-async function loadRunById(runId) {
+async function loadRunById(runId, pinLatest = false) {
   const payload = await fetchJson(`/api/runs/${encodeURIComponent(runId)}`);
   state.activeRun = payload;
-  const maxEp = payload.baseline?.history?.length || 1;
-  state.selectedEpoch = maxEp;
+  const maxEp = Math.max(payload.baseline?.history?.length || 0, payload.perturbed?.history?.length || 0, 1);
+  if (pinLatest || state.followLatestEpoch || state.selectedEpoch > maxEp) {
+    state.selectedEpoch = maxEp;
+  }
   const slider = $("#epoch-slider");
   slider.max = String(maxEp);
-  slider.value = String(maxEp);
-  $("#run-select").value = runId;
+  slider.value = String(state.selectedEpoch);
+  if ($("#run-select").querySelector(`option[value="${CSS.escape(runId)}"]`)) {
+    $("#run-select").value = runId;
+  }
+
+  syncHotpatchInputs(payload.perturbed?.config || payload.baseline?.config || {});
   renderActiveRun();
+  updateLiveControlsUi();
+}
+
+function syncHotpatchInputs(cfg) {
+  if (cfg.mosaic !== undefined) $("#hp-mosaic").value = cfg.mosaic;
+  if (cfg.lr0 !== undefined) $("#hp-lr0").value = cfg.lr0;
+  if (cfg.weight_decay !== undefined) $("#hp-wd").value = cfg.weight_decay;
+  if (cfg.cls_gain !== undefined) $("#hp-cls").value = cfg.cls_gain;
+  if (cfg.box_gain !== undefined) $("#hp-box").value = cfg.box_gain;
+}
+
+function updateLiveControlsUi() {
+  const isLiveActive = Boolean(
+    state.liveRunId &&
+      (state.liveStatus === "running" || state.liveStatus === "paused")
+  );
+  const pill = $("#live-pill");
+  if (isLiveActive) {
+    pill.className = `live-pill ${state.livePaused ? "paused" : "running"}`;
+    pill.textContent = state.livePaused ? "PAUSED" : "LIVE";
+  } else {
+    pill.className = "live-pill idle";
+    pill.textContent = "IDLE";
+  }
+
+  $("#btn-pause-resume").disabled = !isLiveActive;
+  $("#btn-pause-resume").textContent = state.livePaused
+    ? I18N[state.lang].btn_resume
+    : I18N[state.lang].btn_pause;
+  $("#btn-stop-live").disabled = !isLiveActive;
+  $("#btn-hotpatch").disabled = !isLiveActive;
+  const hasSnaps = Boolean(state.activeRun?.snapshots?.length);
+  $("#btn-rollback").disabled = !(isLiveActive && hasSnaps);
 }
 
 function renderRunSelector() {
@@ -201,6 +289,52 @@ function renderPresets() {
   }
 }
 
+async function startLiveSession() {
+  const presetId = $("#live-preset-select").value;
+  const mode = $("#live-mode-select").value;
+  const delayMs = Number($("#live-delay").value || 450);
+  const fb = $("#live-feedback");
+  fb.textContent = state.lang === "zh" ? "正在启动实时可控训练..." : "Launching live steerable run...";
+  try {
+    const res = await fetchJson("/api/live/start", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ preset_id: presetId, mode, epoch_delay_ms: delayMs }),
+    });
+    state.liveRunId = res.run_id;
+    state.livePaused = false;
+    state.liveStatus = "running";
+    state.followLatestEpoch = true;
+    fb.textContent = state.lang === "zh"
+      ? `已启动 ${res.run_id}（${mode} 模式）`
+      : `Started ${res.run_id} (${mode})`;
+    updateLiveControlsUi();
+  } catch (err) {
+    fb.textContent = `Error: ${err.message}`;
+  }
+}
+
+async function sendControl(runId, op, payload = {}, reason = "") {
+  const fb = $("#live-feedback");
+  try {
+    const res = await fetchJson(`/api/control/${encodeURIComponent(runId)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ op, payload, actor: "user", reason }),
+    });
+    state.livePaused = Boolean(res.paused);
+    if (op === "stop") state.liveStatus = "stopped";
+    fb.textContent = state.lang === "zh"
+      ? `⚡ 指令已下发 [${op}]，将在下一轮边界生效`
+      : `⚡ Command [${op}] dispatched for next epoch`;
+    updateLiveControlsUi();
+    return res;
+  } catch (err) {
+    fb.textContent = `Control error: ${err.message}`;
+    return null;
+  }
+}
+
 async function runTwinFromConfigs(baselineCfg, perturbedCfg, name, changedParam) {
   const btn = $("#run-twin-btn");
   const prog = $("#run-progress");
@@ -227,6 +361,7 @@ async function runTwinFromConfigs(baselineCfg, perturbedCfg, name, changedParam)
     $("#epoch-slider").max = String(maxEp);
     $("#epoch-slider").value = String(maxEp);
     $("#run-select").value = payload.id;
+    syncHotpatchInputs(payload.perturbed.config || {});
     renderActiveRun();
     prog.textContent = state.lang === "zh" ? `完成：${payload.id}` : `Done: ${payload.id}`;
   } catch (err) {
@@ -243,18 +378,21 @@ function renderActiveRun() {
   const bHist = run.baseline.history || [];
   const pHist = run.perturbed.history || [];
   const dHist = run.diff_history || [];
-  const maxEp = Math.max(bHist.length, 1);
+  const maxEp = Math.max(bHist.length, pHist.length, 1);
   const idx = Math.min(Math.max(state.selectedEpoch - 1, 0), maxEp - 1);
 
   $("#epoch-readout").textContent = `Epoch ${idx + 1} / ${maxEp}`;
+  $("#live-epoch-tag").textContent = run.total_epochs ? `E${maxEp}/${run.total_epochs}` : `E${maxEp}`;
   $("#legend-a").textContent = `${run.baseline.label} (${run.changed_param}=${run.baseline_value})`;
   $("#legend-b").textContent = `${run.perturbed.label}`;
 
   renderVerdict(run);
+  renderAdvisor(run);
   renderConfigDiff(run);
-  renderOscilloscope(bHist, pHist, dHist, idx);
+  renderOscilloscope(bHist, pHist, dHist, idx, run.interventions || []);
   renderCanaryGallery(run);
   renderLayerAndSae(bHist[idx], pHist[idx], dHist[idx]);
+  renderInterventions(run);
 }
 
 function renderVerdict(run) {
@@ -277,6 +415,79 @@ function renderVerdict(run) {
     pill.innerHTML = `<strong>${title}:</strong> ${detail}`;
     alertsEl.appendChild(pill);
   }
+}
+
+function renderAdvisor(run) {
+  const wrap = $("#advisor-cards");
+  wrap.innerHTML = "";
+  const recs = run.recommendations || [];
+  if (!recs.length) {
+    wrap.innerHTML = `<p class="panel-desc">${state.lang === "zh" ? "等待足够轮次后生成处方建议..." : "Waiting for telemetry to compute prescriptions..."}</p>`;
+    return;
+  }
+
+  const isLive = Boolean(state.liveRunId && state.liveRunId === run.id && (state.liveStatus === "running" || state.liveStatus === "paused"));
+  recs.slice(0, 3).forEach((rec, i) => {
+    const card = document.createElement("article");
+    card.className = `rec-card ${i === 0 ? "top-rec" : ""}`;
+    const title = state.lang === "zh" ? rec.title_zh : rec.title_en;
+    const rationale = state.lang === "zh" ? rec.rationale_zh : rec.rationale_en;
+    const gain = state.lang === "zh" ? rec.expected_gain_zh : rec.expected_gain_en;
+    const chips = Object.entries(rec.patch || {})
+      .map(([k, v]) => `<span class="patch-chip">${k} → ${v}</span>`)
+      .join("");
+    const btnText = isLive
+      ? (state.lang === "zh" ? "⚡ 立即热应用到当前训练" : "⚡ Hot-Apply to Live Run")
+      : (state.lang === "zh" ? "以此建议启动实时验证" : "Launch Live Run with Fix");
+
+    card.innerHTML = `
+      <div>
+        <div class="rec-top">
+          <span class="rec-cause">${rec.cause_code}</span>
+          <span class="rec-conf">Conf ${Math.round((rec.confidence || 0.7) * 100)}%</span>
+        </div>
+        <h3 class="rec-title" style="margin-top:6px">${title}</h3>
+        <p class="rec-rationale" style="margin-top:4px">${rationale}</p>
+        <p class="rec-rationale" style="margin-top:4px;color:#0f766e">${gain}</p>
+      </div>
+      <div>
+        <div class="rec-patch-row" style="margin-bottom:8px">${chips}</div>
+        <button type="button" class="rec-apply-btn">${btnText}</button>
+      </div>
+    `;
+
+    card.querySelector(".rec-apply-btn").addEventListener("click", async () => {
+      if (isLive) {
+        await sendControl(run.id, "apply_recommendation", { rec_id: rec.id }, title);
+        syncHotpatchInputs({ ...(run.perturbed?.config || {}), ...(rec.patch || {}) });
+      } else {
+        // Start a new live comparison: Baseline = current problematic Run B, Perturbed = Run B + AI Patch
+        const baseCfg = { ...(run.perturbed?.config || run.baseline?.config || {}) };
+        const fixedCfg = { ...baseCfg, ...(rec.patch || {}) };
+        const key = Object.keys(rec.patch || {})[0] || "mosaic";
+        const fb = $("#live-feedback");
+        fb.textContent = state.lang === "zh" ? "正在用 AI 建议启动实时验证对比..." : "Starting live verification run...";
+        const res = await fetchJson("/api/live/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: `AI Fix · ${title}`,
+            changed_param: key,
+            baseline: baseCfg,
+            perturbed: fixedCfg,
+            mode: $("#live-mode-select").value,
+            epoch_delay_ms: Number($("#live-delay").value || 420),
+          }),
+        });
+        state.liveRunId = res.run_id;
+        state.liveStatus = "running";
+        state.livePaused = false;
+        state.followLatestEpoch = true;
+        updateLiveControlsUi();
+      }
+    });
+    wrap.appendChild(card);
+  });
 }
 
 function renderConfigDiff(run) {
@@ -302,7 +513,7 @@ function renderConfigDiff(run) {
   }
 }
 
-function renderOscilloscope(bHist, pHist, dHist, selectedIdx) {
+function renderOscilloscope(bHist, pHist, dHist, selectedIdx, interventions) {
   const specs = [
     { svgId: "#chart-map50", readoutId: "#readout-map50", key: "map50", deltaKey: "delta_map50", zeroLine: false, fixedRange: [0, 1] },
     { svgId: "#chart-faithfulness", readoutId: "#readout-faithfulness", key: "faithfulness", deltaKey: "delta_faithfulness", zeroLine: false, fixedRange: [0, 1] },
@@ -311,19 +522,32 @@ function renderOscilloscope(bHist, pHist, dHist, selectedIdx) {
   ];
 
   for (const sp of specs) {
-    drawDualChart(sp, bHist, pHist, dHist, selectedIdx);
+    drawDualChart(sp, bHist, pHist, dHist, selectedIdx, interventions);
   }
-  drawLayerCkaChart(dHist, selectedIdx);
+  drawLayerCkaChart(dHist, selectedIdx, interventions);
 }
 
-function drawDualChart(spec, bHist, pHist, dHist, selectedIdx) {
+function buildInterventionPinsSvg(interventions, xOf, padTop, plotH, n) {
+  if (!interventions || !interventions.length) return [];
+  const out = [];
+  for (const ev of interventions) {
+    const epIdx = Math.min(Math.max((Number(ev.epoch) || 1) - 1, 0), Math.max(n - 1, 0));
+    const px = xOf(epIdx);
+    const col = ev.type?.includes("rollback") ? "#b91c1c" : "#d97706";
+    out.push(`<line x1="${px.toFixed(1)}" y1="${padTop}" x2="${px.toFixed(1)}" y2="${padTop + plotH}" stroke="${col}" stroke-width="1.5" stroke-dasharray="3 2"/>`);
+    out.push(`<text x="${(px + 2).toFixed(1)}" y="${padTop + 10}" font-size="9.5" font-weight="700" font-family="IBM Plex Mono, monospace" fill="${col}">⚡E${ev.epoch}</text>`);
+  }
+  return out;
+}
+
+function drawDualChart(spec, bHist, pHist, dHist, selectedIdx, interventions) {
   const svg = $(spec.svgId);
   const W = 420, H = 165;
   const pad = { top: 14, right: 16, bottom: 24, left: 42 };
   const plotW = W - pad.left - pad.right;
   const plotH = H - pad.top - pad.bottom;
 
-  const n = Math.max(bHist.length, 1);
+  const n = Math.max(bHist.length, pHist.length, 1);
   const valsA = bHist.map((r) => Number(r[spec.key] ?? 0));
   const valsB = pHist.map((r) => Number(r[spec.key] ?? 0));
   const valsD = dHist.map((r) => Number(r[spec.deltaKey] ?? 0));
@@ -346,7 +570,6 @@ function drawDualChart(spec, bHist, pHist, dHist, selectedIdx) {
   const pathOf = (arr) => arr.map((v, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(" ");
 
   const parts = [];
-  // Horizontal grid + Y ticks
   for (let t = 0; t <= 4; t++) {
     const frac = t / 4;
     const val = yMin + (yMax - yMin) * frac;
@@ -355,7 +578,6 @@ function drawDualChart(spec, bHist, pHist, dHist, selectedIdx) {
     parts.push(`<text x="${pad.left - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="10" font-family="IBM Plex Mono, monospace" fill="#5c6b7c">${val.toFixed(2)}</text>`);
   }
 
-  // Zero reference line for gradient conflict or delta mode
   if ((spec.zeroLine || state.mode === "delta") && yMin < 0 && yMax > 0) {
     const y0 = yOf(0);
     if (spec.zeroLine && state.mode === "overlay") {
@@ -364,18 +586,19 @@ function drawDualChart(spec, bHist, pHist, dHist, selectedIdx) {
     parts.push(`<line x1="${pad.left}" y1="${y0.toFixed(1)}" x2="${W - pad.right}" y2="${y0.toFixed(1)}" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="1.2"/>`);
   }
 
-  // Curves
-  if (state.mode === "delta") {
+  // Intervention pins
+  parts.push(...buildInterventionPinsSvg(interventions, xOf, pad.top, plotH, n));
+
+  if (state.mode === "delta" && valsD.length) {
     const y0 = yOf(0);
     const areaPts = valsD.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(" ");
-    parts.push(`<polygon points="${xOf(0).toFixed(1)},${y0.toFixed(1)} ${areaPts} ${xOf(n - 1).toFixed(1)},${y0.toFixed(1)}" fill="rgba(91,33,182,0.14)"/>`);
+    parts.push(`<polygon points="${xOf(0).toFixed(1)},${y0.toFixed(1)} ${areaPts} ${xOf(valsD.length - 1).toFixed(1)},${y0.toFixed(1)}" fill="rgba(91,33,182,0.14)"/>`);
     parts.push(`<path d="${pathOf(valsD)}" fill="none" stroke="#5b21b6" stroke-width="2.2"/>`);
   } else {
-    parts.push(`<path d="${pathOf(valsA)}" fill="none" stroke="#1b5e9e" stroke-width="2.1"/>`);
-    parts.push(`<path d="${pathOf(valsB)}" fill="none" stroke="#c2410c" stroke-width="2.1"/>`);
+    if (valsA.length) parts.push(`<path d="${pathOf(valsA)}" fill="none" stroke="#1b5e9e" stroke-width="2.1"/>`);
+    if (valsB.length) parts.push(`<path d="${pathOf(valsB)}" fill="none" stroke="#c2410c" stroke-width="2.1"/>`);
   }
 
-  // Synchronized Epoch Crosshair
   const cx = xOf(selectedIdx);
   parts.push(`<line x1="${cx.toFixed(1)}" y1="${pad.top}" x2="${cx.toFixed(1)}" y2="${pad.top + plotH}" stroke="#131b24" stroke-dasharray="2 2" stroke-width="1"/>`);
 
@@ -386,12 +609,11 @@ function drawDualChart(spec, bHist, pHist, dHist, selectedIdx) {
   } else {
     const av = valsA[selectedIdx] ?? 0;
     const bv = valsB[selectedIdx] ?? 0;
-    parts.push(`<circle cx="${cx.toFixed(1)}" cy="${yOf(av).toFixed(1)}" r="3.8" fill="#1b5e9e" stroke="#fff" stroke-width="1.5"/>`);
-    parts.push(`<circle cx="${cx.toFixed(1)}" cy="${yOf(bv).toFixed(1)}" r="3.8" fill="#c2410c" stroke="#fff" stroke-width="1.5"/>`);
+    if (valsA.length) parts.push(`<circle cx="${cx.toFixed(1)}" cy="${yOf(av).toFixed(1)}" r="3.8" fill="#1b5e9e" stroke="#fff" stroke-width="1.5"/>`);
+    if (valsB.length) parts.push(`<circle cx="${cx.toFixed(1)}" cy="${yOf(bv).toFixed(1)}" r="3.8" fill="#c2410c" stroke="#fff" stroke-width="1.5"/>`);
     $(spec.readoutId).textContent = `A:${av.toFixed(3)} | B:${bv.toFixed(3)} (${fmtSigned(bv - av, 3)})`;
   }
 
-  // X Axis ticks
   parts.push(`<text x="${pad.left}" y="${H - 6}" font-size="10" font-family="IBM Plex Mono, monospace" fill="#5c6b7c">E1</text>`);
   parts.push(`<text x="${W - pad.right}" y="${H - 6}" text-anchor="end" font-size="10" font-family="IBM Plex Mono, monospace" fill="#5c6b7c">E${n}</text>`);
 
@@ -399,7 +621,7 @@ function drawDualChart(spec, bHist, pHist, dHist, selectedIdx) {
   bindSvgScrub(svg, pad.left, plotW, n);
 }
 
-function drawLayerCkaChart(dHist, selectedIdx) {
+function drawLayerCkaChart(dHist, selectedIdx, interventions) {
   const svg = $("#chart-layer_cka");
   const W = 860, H = 175;
   const pad = { top: 18, right: 120, bottom: 24, left: 46 };
@@ -424,18 +646,19 @@ function drawLayerCkaChart(dHist, selectedIdx) {
     parts.push(`<text x="${pad.left - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="10" font-family="IBM Plex Mono, monospace" fill="#5c6b7c">${val.toFixed(2)}</text>`);
   }
 
+  parts.push(...buildInterventionPinsSvg(interventions, xOf, pad.top, plotH, n));
+
   let peakNow = { name: "-", val: 0 };
   layers.forEach((lname, li) => {
     const arr = dHist.map((r) => Number(r.layer_delta_cka?.[lname] ?? 0));
     const path = arr.map((v, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(" ");
     const col = LAYER_COLORS[lname];
-    parts.push(`<path d="${path}" fill="none" stroke="${col}" stroke-width="2.1"/>`);
+    if (arr.length) parts.push(`<path d="${path}" fill="none" stroke="${col}" stroke-width="2.1"/>`);
 
     const cur = arr[selectedIdx] ?? 0;
     if (cur >= peakNow.val) peakNow = { name: lname, val: cur };
-    parts.push(`<circle cx="${xOf(selectedIdx).toFixed(1)}" cy="${yOf(cur).toFixed(1)}" r="3.8" fill="${col}" stroke="#fff" stroke-width="1.3"/>`);
+    if (arr.length) parts.push(`<circle cx="${xOf(selectedIdx).toFixed(1)}" cy="${yOf(cur).toFixed(1)}" r="3.8" fill="${col}" stroke="#fff" stroke-width="1.3"/>`);
 
-    // Right-side direct legend
     const ly = pad.top + 14 + li * 22;
     parts.push(`<rect x="${W - pad.right + 10}" y="${ly - 7}" width="10" height="3" fill="${col}"/>`);
     parts.push(`<text x="${W - pad.right + 25}" y="${ly - 3}" font-size="10.5" font-family="IBM Plex Mono, monospace" fill="#131b24">${lname}</text>`);
@@ -469,8 +692,40 @@ function updateEpochFromPointer(svg, ev, padLeft, plotW, n) {
   const ep = Math.round(frac * (n - 1)) + 1;
   if (ep !== state.selectedEpoch) {
     state.selectedEpoch = ep;
+    state.followLatestEpoch = ep >= n;
     $("#epoch-slider").value = String(ep);
     renderActiveRun();
+  }
+}
+
+function renderInterventions(run) {
+  const list = $("#interventions-list");
+  list.innerHTML = "";
+  const items = run.interventions || [];
+  if (!items.length) {
+    list.innerHTML = `<p class="panel-desc">${state.lang === "zh" ? "本次训练尚未触发中途热改参数或回滚。启动左侧实时训练后可随时体验中途热调参。" : "No mid-training interventions recorded yet. Start a live session on the left bench to steer training in-flight."}</p>`;
+    return;
+  }
+
+  const isLive = Boolean(state.liveRunId === run.id && (state.liveStatus === "running" || state.liveStatus === "paused"));
+  for (const ev of items) {
+    const row = document.createElement("div");
+    row.className = "intervention-row";
+    const changeStr = Object.entries(ev.changes || {})
+      .map(([k, v]) => (typeof v === "object" && v !== null ? `${k}: ${v.from} → ${v.to}` : `${k}=${v}`))
+      .join(", ");
+    row.innerHTML = `
+      <div>
+        <strong class="mono">⚡ Epoch ${ev.epoch} · [${ev.actor}] · ${ev.type}</strong>
+        <div style="color:#4b5a6b;margin-top:2px">${ev.reason || ""} ${changeStr ? `<span class="mono" style="color:#c2410c">(${changeStr})</span>` : ""}</div>
+      </div>
+      ${ev.snapshot_id && isLive ? `<button type="button" class="ghost-btn rollback-one" data-snap="${ev.snapshot_id}">${state.lang === "zh" ? "回滚至此快照" : "Rollback"} (${ev.snapshot_id})</button>` : `<span class="mono" style="color:#64748b">${ev.snapshot_id || ""}</span>`}
+    `;
+    const btn = row.querySelector(".rollback-one");
+    if (btn) {
+      btn.addEventListener("click", () => sendControl(run.id, "rollback", { snapshot_id: ev.snapshot_id }, `Manual rollback to ${ev.snapshot_id}`));
+    }
+    list.appendChild(row);
   }
 }
 
@@ -576,7 +831,7 @@ function renderLedger() {
       <td class="mono">${r.peak_cka_layer || "-"} (${Number(r.peak_cka_value || 0).toFixed(3)})</td>
       <td>${verdictText || r.verdict}</td>
     `;
-    tr.addEventListener("click", () => loadRunById(r.id));
+    tr.addEventListener("click", () => loadRunById(r.id, false));
     tbody.appendChild(tr);
   }
 }
@@ -615,7 +870,6 @@ function setupTabs() {
     });
   });
 
-  // Sync tab selection if browser Find-in-Page matches hidden="until-found" content
   panels.forEach((panel, idx) => {
     panel.addEventListener("beforematch", () => selectTab(tabs[idx]));
   });
@@ -629,7 +883,6 @@ function setupModal() {
     dialog.returnValue = "";
   });
 
-  // Progressive fallback for closedby="any" on engines lacking HTMLDialogElement.prototype.closedBy
   if (!("closedBy" in HTMLDialogElement.prototype)) {
     const outside = (e) => {
       const r = dialog.getBoundingClientRect();
@@ -666,11 +919,14 @@ function setupEvents() {
   });
 
   $("#run-select").addEventListener("change", (e) => {
-    loadRunById(e.target.value);
+    state.followLatestEpoch = e.target.value === state.liveRunId;
+    loadRunById(e.target.value, false);
   });
 
   $("#epoch-slider").addEventListener("input", (e) => {
-    state.selectedEpoch = Number(e.target.value);
+    const val = Number(e.target.value);
+    state.selectedEpoch = val;
+    state.followLatestEpoch = val >= Number($("#epoch-slider").max);
     renderActiveRun();
   });
 
@@ -678,6 +934,43 @@ function setupEvents() {
     const pair = PARAM_DEFAULTS[e.target.value] || [0.01, 0.02];
     $("#val-baseline").value = pair[0];
     $("#val-perturbed").value = pair[1];
+  });
+
+  // Live steering events
+  $("#start-live-btn").addEventListener("click", startLiveSession);
+
+  $("#live-mode-select").addEventListener("change", async (e) => {
+    if (state.liveRunId && (state.liveStatus === "running" || state.liveStatus === "paused")) {
+      await sendControl(state.liveRunId, "set_mode", { mode: e.target.value }, "Switched control mode");
+    }
+  });
+
+  $("#btn-pause-resume").addEventListener("click", async () => {
+    if (!state.liveRunId) return;
+    await sendControl(state.liveRunId, state.livePaused ? "resume" : "pause");
+  });
+
+  $("#btn-rollback").addEventListener("click", async () => {
+    if (!state.liveRunId) return;
+    await sendControl(state.liveRunId, "rollback", {}, "User triggered snapshot rollback");
+  });
+
+  $("#btn-stop-live").addEventListener("click", async () => {
+    if (!state.liveRunId) return;
+    await sendControl(state.liveRunId, "stop", {}, "User stopped live run");
+  });
+
+  $("#hotpatch-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!state.liveRunId) return;
+    const changes = {
+      mosaic: Number($("#hp-mosaic").value),
+      lr0: Number($("#hp-lr0").value),
+      weight_decay: Number($("#hp-wd").value),
+      cls_gain: Number($("#hp-cls").value),
+      box_gain: Number($("#hp-box").value),
+    };
+    await sendControl(state.liveRunId, "patch_hyperparams", changes, "User manual hot-patch");
   });
 
   $("#twin-form").addEventListener("submit", (e) => {
@@ -699,26 +992,59 @@ function setupEvents() {
     };
     const bCfg = { ...base, [key]: va };
     const pCfg = { ...base, [key]: vb };
-    const name = `${key}: ${va} → ${vb}`;
-    runTwinFromConfigs(bCfg, pCfg, name, key);
+    runTwinFromConfigs(bCfg, pCfg, `${key}: ${va} → ${vb}`, key);
   });
 
-  // Live SSE progress updates
+  // Live SSE streaming
   try {
     const es = new EventSource("/api/events");
-    es.addEventListener("epoch_progress", (ev) => {
+    es.addEventListener("live_epoch", async (ev) => {
       const msg = JSON.parse(ev.data);
-      $("#run-progress").textContent = `Epoch ${msg.epoch}/${msg.total_epochs} · ΔFaith=${fmtSigned(msg.diff.delta_faithfulness, 3)} · ΔmAP=${fmtSigned(msg.diff.delta_map50, 3)}`;
+      state.liveRunId = msg.run_id;
+      state.liveStatus = msg.status || "running";
+      $("#live-feedback").textContent = `E${msg.epoch}/${msg.total_epochs} · Faith=${msg.perturbed.faithfulness.toFixed(3)} · mAP=${msg.perturbed.map50.toFixed(3)} · ⚡${msg.interventions_count}`;
+      if (!state.runsList.some((r) => r.id === msg.run_id)) {
+        const runsData = await fetchJson("/api/runs");
+        state.runsList = runsData.runs || [];
+        renderRunSelector();
+        renderLedger();
+      }
+      await loadRunById(msg.run_id, state.followLatestEpoch);
     });
-    es.addEventListener("ingest_update", async (ev) => {
+
+    es.addEventListener("live_intervention", async (ev) => {
       const msg = JSON.parse(ev.data);
+      $("#live-feedback").textContent = `⚡ E${msg.intervention.epoch} [${msg.intervention.actor}]: ${msg.intervention.reason}`;
+      if (state.activeRun?.id === msg.run_id) {
+        await loadRunById(msg.run_id, state.followLatestEpoch);
+      }
+    });
+
+    es.addEventListener("run_complete", async (ev) => {
+      const msg = JSON.parse(ev.data);
+      if (msg.id === state.liveRunId) {
+        state.liveStatus = msg.status || "completed";
+        state.livePaused = false;
+      }
       const runsData = await fetchJson("/api/runs");
       state.runsList = runsData.runs || [];
       renderRunSelector();
       renderLedger();
+      updateLiveControlsUi();
       if (state.activeRun?.id === msg.id) {
-        await loadRunById(msg.id);
+        await loadRunById(msg.id, false);
       }
+    });
+
+    es.addEventListener("ingest_update", async (ev) => {
+      const msg = JSON.parse(ev.data);
+      state.liveRunId = msg.id;
+      state.liveStatus = "running";
+      const runsData = await fetchJson("/api/runs");
+      state.runsList = runsData.runs || [];
+      renderRunSelector();
+      renderLedger();
+      await loadRunById(msg.id, true);
     });
   } catch {
     // SSE optional fallback

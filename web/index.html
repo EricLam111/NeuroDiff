@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NeuroDiff — 通用 AI / YOLO 训练因果差分显微镜</title>
+  <title>NeuroDiff — 通用 AI / YOLO 实时热控与因果差分显微镜</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -16,8 +16,8 @@
         <circle cx="12" cy="15" r="2.2" fill="#F8FAFC"/>
       </svg>
       <div>
-        <h1 class="brand-title">NeuroDiff</h1>
-        <p class="brand-sub" data-i18n="subtitle">通用 AI / YOLO 训练微调敏感度与因果测谎工作台</p>
+        <h1 class="brand-title">NeuroDiff <span id="live-pill" class="live-pill idle">IDLE</span></h1>
+        <p class="brand-sub" data-i18n="subtitle">通用 AI / YOLO 训练微调敏感度、实时热控与因果测谎工作台</p>
       </div>
     </div>
 
@@ -32,16 +32,71 @@
         <button type="button" id="mode-delta" class="seg-btn" data-i18n="mode_delta">纯差值 Δ(B−A)</button>
       </div>
 
-      <button type="button" id="open-integration-btn" class="ghost-btn" data-i18n="btn_integrate">YOLO 接入代码</button>
+      <button type="button" id="open-integration-btn" class="ghost-btn" data-i18n="btn_integrate">YOLO / Agent 接入</button>
       <button type="button" id="lang-toggle" class="ghost-btn" aria-label="Switch language">EN / 中文</button>
     </div>
   </header>
 
   <main class="workspace">
-    <!-- Left Bench: Micro-Setting Perturbation Controls -->
-    <aside class="control-bench" aria-label="Twin-Run Perturbation Controls">
+    <!-- Left Bench: Live Mid-Training Steering + Micro-Setting Perturbation Controls -->
+    <aside class="control-bench" aria-label="Live Steering and Twin-Run Controls">
+      <!-- Live Steerable Session Launcher & Hot-Swap Controls -->
+      <section class="bench-block bench-live">
+        <div class="bench-head-row">
+          <h2 class="bench-heading" data-i18n="live_heading">实时中途热控台（Live Steering）</h2>
+          <span id="live-epoch-tag" class="mono live-epoch-tag">--</span>
+        </div>
+
+        <div class="field-row">
+          <label for="live-preset-select" data-i18n="live_scenario">实时演示场景</label>
+          <select id="live-preset-select">
+            <option value="mosaic_shortcut">Mosaic=0 捷径陷阱（适合中途救回）</option>
+            <option value="cls_gain_conflict">Cls_gain=4.2 梯度冲突（适合中途平衡）</option>
+            <option value="lr_overshoot">LR=0.048 通道坍塌（适合中途降温）</option>
+            <option value="weight_decay_phase">Weight Decay=0 盆地压缩</option>
+          </select>
+        </div>
+
+        <div class="twin-inputs" style="margin-top:8px">
+          <div class="field-col">
+            <label for="live-mode-select" data-i18n="live_mode">协同模式</label>
+            <select id="live-mode-select">
+              <option value="advisor">顾问模式 (人工一键采纳)</option>
+              <option value="autopilot">自动驾驶 (StageGate 门控)</option>
+            </select>
+          </div>
+          <div class="field-col">
+            <label for="live-delay" data-i18n="live_speed">每轮节奏 (ms)</label>
+            <input id="live-delay" type="number" min="50" max="2000" step="50" value="450">
+          </div>
+        </div>
+
+        <div class="live-btn-row">
+          <button type="button" id="start-live-btn" class="primary-btn" data-i18n="btn_start_live">启动实时可控训练</button>
+        </div>
+
+        <div class="live-transport">
+          <button type="button" id="btn-pause-resume" class="ghost-btn" disabled data-i18n="btn_pause">暂停</button>
+          <button type="button" id="btn-rollback" class="ghost-btn" disabled data-i18n="btn_rollback">快照悔棋</button>
+          <button type="button" id="btn-stop-live" class="ghost-btn danger-text" disabled data-i18n="btn_stop">停止</button>
+        </div>
+
+        <form id="hotpatch-form" class="hotpatch-form">
+          <div class="hotpatch-title" data-i18n="hotpatch_title">中途热改当前训练参数（不重启）</div>
+          <div class="hotpatch-grid">
+            <label>mosaic <input id="hp-mosaic" type="number" min="0" max="1" step="0.05" value="0.85"></label>
+            <label>lr0 <input id="hp-lr0" type="number" min="0.0005" max="0.1" step="0.001" value="0.012"></label>
+            <label>weight_decay <input id="hp-wd" type="number" min="0" max="0.5" step="0.001" value="0.002"></label>
+            <label>cls_gain <input id="hp-cls" type="number" min="0.1" max="10" step="0.1" value="1.0"></label>
+            <label>box_gain <input id="hp-box" type="number" min="0.5" max="20" step="0.5" value="7.5"></label>
+          </div>
+          <button type="submit" id="btn-hotpatch" class="accent-btn" disabled data-i18n="btn_hotpatch">⚡ 立即热更新参数到运行中模型</button>
+          <div id="live-feedback" class="run-progress" aria-live="polite"></div>
+        </form>
+      </section>
+
       <section class="bench-block">
-        <h2 class="bench-heading" data-i18n="preset_heading">经典微调陷阱预设</h2>
+        <h2 class="bench-heading" data-i18n="preset_heading">经典微调陷阱预设（快速批跑）</h2>
         <div id="preset-list" class="preset-list"></div>
       </section>
 
@@ -81,7 +136,7 @@
             </div>
           </div>
 
-          <button type="submit" id="run-twin-btn" class="primary-btn" data-i18n="btn_run_twin">运行实时孪生训练对比</button>
+          <button type="submit" id="run-twin-btn" class="ghost-btn" style="width:100%" data-i18n="btn_run_twin">运行快速离线孪生对比</button>
           <div id="run-progress" class="run-progress" aria-live="polite"></div>
         </form>
       </section>
@@ -92,7 +147,7 @@
       </section>
     </aside>
 
-    <!-- Main Stage: Diagnosis Strip + 5-Channel Oscilloscope + Tabbed Deep Dive -->
+    <!-- Main Stage: Diagnosis Strip + Best-Change Prescription + 5-Channel Oscilloscope + Tabbed Deep Dive -->
     <section class="main-stage">
       <!-- Automated Causal Verdict Banner -->
       <section id="verdict-banner" class="verdict-banner" aria-live="polite">
@@ -104,12 +159,22 @@
         <div id="verdict-alerts" class="verdict-alerts"></div>
       </section>
 
+      <!-- Prescriptive Best-Change Advisor Deck -->
+      <section id="advisor-deck" class="advisor-deck" aria-label="Best-Change Recommendations">
+        <div class="advisor-head">
+          <h2 data-i18n="advisor_heading">AI 最佳改动处方推荐（Best-Change Advisor）</h2>
+          <span class="advisor-sub" data-i18n="advisor_sub">基于实时 5 条因果曲线自动排序 · 支持训练中途一键热应用</span>
+        </div>
+        <div id="advisor-cards" class="advisor-cards"></div>
+      </section>
+
       <!-- Synchronized Epoch Scrubber & Legend Bar -->
       <section class="scrubber-bar" aria-label="Epoch Scrubber">
         <div class="legend-group">
           <span class="legend-item"><i class="swatch swatch-a"></i><span id="legend-a">Run A (基准)</span></span>
           <span class="legend-item"><i class="swatch swatch-b"></i><span id="legend-b">Run B (微调)</span></span>
           <span class="legend-item"><i class="swatch swatch-delta"></i><span data-i18n="legend_delta">Δ(B − A)</span></span>
+          <span class="legend-item"><i class="swatch swatch-pin"></i><span data-i18n="legend_pin">⚡ 中途干预标记</span></span>
         </div>
         <div class="scrubber-control">
           <label for="epoch-slider" data-i18n="epoch_label">同步观测轮次</label>
@@ -168,7 +233,7 @@
           <header class="scope-header">
             <div>
               <h3 data-i18n="chart_cka">5. 逐层表征分化曲线 ΔCKA = 1 − CKA(Run A, Run B)</h3>
-              <p class="scope-hint" data-i18n="hint_cka">精确定位“微小参数改动”从第几轮、在哪一层（Stem / C2f / Neck / Head）引发蝴蝶效应</p>
+              <p class="scope-hint" data-i18n="hint_cka">精确定位“微小参数改动”与中途热干预在各层（Stem / C2f / Neck / Head）的传播轨迹</p>
             </div>
             <div class="scope-readout mono" id="readout-layer_cka">--</div>
           </header>
@@ -181,10 +246,10 @@
         <div class="tablist" role="tablist" aria-label="Deep dive inspection panels">
           <button type="button" role="tab" id="tab-canary" aria-selected="true" data-i18n="tab_canary">金丝雀反事实视觉验证</button>
           <button type="button" role="tab" id="tab-sae" aria-selected="false" data-i18n="tab_sae">SAE 通道结晶与层级分化</button>
+          <button type="button" role="tab" id="tab-interventions" aria-selected="false" data-i18n="tab_interventions">中途干预与快照回滚日志</button>
           <button type="button" role="tab" id="tab-ledger" aria-selected="false" data-i18n="tab_ledger">超参敏感度实验台账</button>
         </div>
 
-        <!-- Panel 1: Canary Counterfactual Visual Lab -->
         <div role="tabpanel" id="panel-canary" aria-labelledby="tab-canary">
           <div class="tabpanel-body">
             <p class="panel-desc" data-i18n="canary_desc">
@@ -194,7 +259,6 @@
           </div>
         </div>
 
-        <!-- Panel 2: Layer Drift & Online SAE Channel Crystallization -->
         <div role="tabpanel" id="panel-sae" aria-labelledby="tab-sae" hidden="until-found">
           <div class="tabpanel-body">
             <div class="sae-split">
@@ -210,7 +274,15 @@
           </div>
         </div>
 
-        <!-- Panel 3: Responsive Hyperparameter Sensitivity Ledger -->
+        <div role="tabpanel" id="panel-interventions" aria-labelledby="tab-interventions" hidden="until-found">
+          <div class="tabpanel-body">
+            <p class="panel-desc" data-i18n="interventions_desc">
+              记录每一次训练中途热改参数、AI 处方采纳与快照回滚。点击任意快照可立即悔棋回到干预前的权重与优化器动量状态。
+            </p>
+            <div id="interventions-list" class="interventions-list"></div>
+          </div>
+        </div>
+
         <div role="tabpanel" id="panel-ledger" aria-labelledby="tab-ledger" hidden="until-found">
           <div class="tabpanel-body">
             <div tabindex="0" role="region" aria-labelledby="ledger-caption" class="table-wrapper">
@@ -240,38 +312,41 @@
   <dialog id="integration-modal" closedby="any" aria-labelledby="modal-title">
     <div class="modal-inner">
       <div class="modal-head">
-        <h1 id="modal-title" data-i18n="modal_title">3 行代码接入真实 Ultralytics YOLO / PyTorch 训练</h1>
+        <h1 id="modal-title" data-i18n="modal_title">接入真实 YOLO / PyTorch 训练与 AI Agent 自动插件</h1>
         <form method="dialog">
           <button type="submit" value="close" class="ghost-btn" autofocus data-i18n="btn_close">关闭</button>
         </form>
       </div>
       <p class="modal-lead" data-i18n="modal_lead">
-        保持当前 NeuroDiff 服务运行在 <code>http://127.0.0.1:8765</code>，将以下回调加入你的 RTX 3060 / GPU 训练脚本，实时曲线会自动汇入本工作台与 Chrome 侧边栏：
+        保持 NeuroDiff 控制面运行在 <code>http://127.0.0.1:8765</code>。训练中途你在本页面或 Chrome 侧边栏改动的参数，会在下一轮 Epoch 间隙毫秒级热注入到正在运行的 GPU 训练器：
       </p>
-      <h2 class="code-title">1. Ultralytics YOLO (YOLOv8 / YOLO11 / YOLO26)</h2>
+      <h2 class="code-title">1. Ultralytics YOLO（开启实时热控 + 自动快照回滚）</h2>
       <pre class="code-block"><code>from ultralytics import YOLO
 from neurodiff.integrations import attach_neurodiff_to_yolo
 
-# Run A (Baseline)
-m_a = YOLO("yolo11n.pt")
-attach_neurodiff_to_yolo(m_a, twin_id="my_yolo_mosaic_test", role="baseline")
-m_a.train(data="coco128.yaml", epochs=30, seed=2026, mosaic=1.0)
+model = YOLO("yolo11n.pt")
+attach_neurodiff_to_yolo(
+    model, twin_id="my_yolo_live", role="perturbed", enable_live_steering=True
+)
+model.train(data="coco128.yaml", epochs=50, seed=2026, mosaic=0.4)</code></pre>
 
-# Run B (1 tiny setting changed: mosaic=0.4)
-m_b = YOLO("yolo11n.pt")
-attach_neurodiff_to_yolo(m_b, twin_id="my_yolo_mosaic_test", role="perturbed")
-m_b.train(data="coco128.yaml", epochs=30, seed=2026, mosaic=0.4)</code></pre>
-
-      <h2 class="code-title">2. 任意 PyTorch 模型（ResNet / ViT / Transformer）</h2>
+      <h2 class="code-title">2. 任意 PyTorch 训练循环（支持中途热改 optimizer + 回滚）</h2>
       <pre class="code-block"><code>from neurodiff.integrations import NeuroDiffPyTorchProbe
 
-probe = NeuroDiffPyTorchProbe(
-    model, layer_names=["layer2", "layer3", "layer4", "head"],
-    run_id="vit_wd_diff", role="perturbed", server_url="http://127.0.0.1:8765"
-)
-# 每个 epoch 结束后用 16 张金丝雀样本采集（训练耗时开销 &lt; 3%）
-acts = probe.capture_canary_activations(canary_images)
-probe.log_epoch(epoch, {"map50": val_acc, "val_loss": val_loss}, canary_acts=acts)</code></pre>
+probe = NeuroDiffPyTorchProbe(model, ["layer2", "layer3", "layer4", "head"], run_id="vit_live")
+for epoch in range(1, 51):
+    # ... train_one_epoch(model, optimizer, hyperparams) ...
+    acts = probe.capture_canary_activations(canary_images)
+    out = probe.log_epoch(epoch, {"map50": acc, "val_loss": loss}, canary_acts=acts, optimizer=optimizer, hyperparams=hyperparams)
+    if out["should_stop"]:
+        break</code></pre>
+
+      <h2 class="code-title">3. DeepSeek-Harness (dsh) &amp; OpenAI Codex 插件（从 GitHub Release 下载）</h2>
+      <pre class="code-block"><code># 1) DeepSeek-Harness 插件：解压 Release 中的 neurodiff-dsh-plugin-v1.1.0.zip
+dsh plugin add ./dsh-plugin-neurodiff
+
+# 2) OpenAI Codex 插件：解压 Release 中的 neurodiff-codex-plugin-v1.1.0.zip
+powershell -ExecutionPolicy Bypass -File .\codex-plugin-neurodiff\install.ps1</code></pre>
     </div>
   </dialog>
 

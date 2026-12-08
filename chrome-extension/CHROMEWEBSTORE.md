@@ -1,21 +1,21 @@
 # Chrome Web Store Listing — NeuroDiff Companion
 
 **Last Updated:** 2026-12-06
-**Version:** 1.0.0
+**Version:** 1.1.0
 
 ## Store Metadata
 - **Name:** NeuroDiff — AI & YOLO Training Companion
-- **Short Description:** Compare hyperparameter tweaks, detect shortcut learning, and diagnose live AI training curves directly beside your ML dashboards.
+- **Short Description:** Monitor live AI training, get best hyperparameter recommendations, and adjust settings mid-training right beside your ML dashboards.
 - **Category:** Developer Tools
 
 ## Detailed Description
-NeuroDiff Companion opens a side-by-side training diagnostics panel next to your machine learning dashboards so you can understand why a small hyperparameter change altered model behavior.
+NeuroDiff Companion opens a side-by-side training diagnostics and live steering panel next to your machine learning dashboards so you can see why settings change model behavior and adjust training while it runs.
 
 Key benefits:
+- **Live training reports and recommendations:** Track accuracy, generalization health, and shortcut risks as each epoch completes, with ranked recommendations for the next best setting change.
+- **Adjust settings without restarting:** Pause training, apply recommended hyperparameter tweaks in one click, or roll back to the previous checkpoint snapshot if a change does not help.
 - **Spot shortcut learning early:** See whether an accuracy bump comes from true object understanding or background context shortcuts.
-- **Diagnose multi-task training conflicts:** Inspect loss basin complexity, layer-by-layer drift, and localization-vs-classification conflicts side by side.
 - **Scan visible training settings:** Automatically highlight and extract key settings such as learning rate, weight decay, and mosaic augmentation on supported experiment pages.
-- **Trigger paired comparisons:** Launch controlled baseline-versus-tweaked comparisons on your local NeuroDiff observatory without leaving your browser tab.
 
 ## Permissions Justification
 | Permission / Host | Plain-English Justification |
@@ -32,4 +32,5 @@ Key benefits:
 - **No user data sold or shared with third parties.**
 
 ## Version History
+- **1.1.0 (2026-12-06):** Added live training steering controls (pause/resume, mid-training hyperparameter hot-patching, checkpoint rollback, Advisor/Auto-Pilot mode switch) and one-click adoption of ranked best-change recommendations.
 - **1.0.0 (2026-12-06):** Initial Manifest V3 Side Panel release with local NeuroDiff server sync, quick twin-run presets, and on-demand ML dashboard hyperparameter scanner.

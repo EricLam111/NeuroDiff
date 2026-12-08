@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "NeuroDiff — AI & YOLO Training Companion",
-  "version": "1.0.0",
-  "description": "Inspect live YOLO/PyTorch hyperparameter diffs, catch shortcut traps, and diagnose training curves right beside your ML dashboards.",
+  "version": "1.1.0",
+  "description": "Monitor live AI/YOLO training, get best hyperparameter recommendations, and steer settings mid-training right beside your ML dashboards.",
   "icons": {
     "16": "icons/icon-16.png",
     "48": "icons/icon-48.png",

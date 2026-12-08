@@ -1,5 +1,9 @@
 let serverUrl = "http://127.0.0.1:8765";
-let presetsCache = [];
+let activeLiveId = null;
+let activeLivePaused = false;
+let activeLiveMode = "advisor";
+let currentTopRec = null;
+let sseSource = null;
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -22,17 +26,88 @@ async function fetchJson(path, opts) {
   return res.json();
 }
 
+function updateLiveControlButtons(session) {
+  const badge = $("#sp-live-badge");
+  const isLive = Boolean(session && (session.status === "running" || session.status === "paused"));
+  activeLiveId = isLive ? session.run_id : null;
+  activeLivePaused = Boolean(session?.paused);
+  activeLiveMode = session?.mode || "advisor";
+
+  if (isLive) {
+    badge.className = `sp-badge ${activeLivePaused ? "paused" : "running"}`;
+    badge.textContent = activeLivePaused ? `PAUSED E${session.epoch}` : `LIVE E${session.epoch}/${session.total_epochs || "?"}`;
+    $("#sp-live-summary").textContent = `${session.name || session.run_id} · 已干预 ${session.interventions_count || 0} 次`;
+    const cfg = session.current_config || {};
+    if (cfg.mosaic !== undefined) $("#sp-hp-mosaic").value = cfg.mosaic;
+    if (cfg.lr0 !== undefined) $("#sp-hp-lr0").value = cfg.lr0;
+    if (cfg.cls_gain !== undefined) $("#sp-hp-cls").value = cfg.cls_gain;
+    if (cfg.weight_decay !== undefined) $("#sp-hp-wd").value = cfg.weight_decay;
+  } else {
+    badge.className = "sp-badge idle";
+    badge.textContent = "IDLE";
+    $("#sp-live-summary").textContent = "当前无运行中训练；点击下方预设或在终端运行带回调的 YOLO 脚本即可实时接管。";
+  }
+
+  $("#sp-pause-btn").disabled = !isLive;
+  $("#sp-pause-btn").textContent = activeLivePaused ? "继续" : "暂停";
+  $("#sp-rollback-btn").disabled = !(isLive && (session?.snapshots?.length || 0) > 0);
+  $("#sp-mode-btn").disabled = !isLive;
+  $("#sp-mode-btn").textContent = activeLiveMode === "autopilot" ? "模式: 自动驾驶" : "模式: 顾问";
+  $("#sp-hotpatch-btn").disabled = !isLive;
+}
+
+function renderTopRecommendation(rec, isLive) {
+  currentTopRec = rec || null;
+  const box = $("#sp-rec-box");
+  if (!rec) {
+    box.hidden = true;
+    return;
+  }
+  box.hidden = false;
+  $("#sp-rec-cause").textContent = rec.cause_code || "ADVICE";
+  $("#sp-rec-conf").textContent = `Conf ${Math.round((rec.confidence || 0.75) * 100)}%`;
+  $("#sp-rec-title").textContent = rec.title_zh || rec.title_en || "";
+  $("#sp-rec-rationale").textContent = rec.rationale_zh || rec.rationale_en || "";
+  $("#sp-rec-chips").innerHTML = Object.entries(rec.patch || {})
+    .map(([k, v]) => `<span class="sp-chip">${k} → ${v}</span>`)
+    .join("");
+  const applyBtn = $("#sp-apply-rec-btn");
+  applyBtn.disabled = !isLive;
+  applyBtn.textContent = isLive ? "⚡ 一键采纳最佳改动到当前训练" : "（启动实时训练后可一键热应用）";
+}
+
+async function sendControl(op, payload = {}, reason = "") {
+  if (!activeLiveId) return;
+  const msgEl = $("#sp-action-msg");
+  try {
+    const res = await fetchJson(`/api/control/${encodeURIComponent(activeLiveId)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ op, payload, actor: "chrome_extension_user", reason }),
+    });
+    msgEl.textContent = `⚡ 已发送 [${op}] 到 ${activeLiveId}`;
+    await refreshServerData();
+    return res;
+  } catch (err) {
+    msgEl.textContent = `控制失败: ${err.message}`;
+    return null;
+  }
+}
+
 async function refreshServerData() {
   const statusEl = $("#conn-status");
   try {
-    const [health, runsData, presetData] = await Promise.all([
+    const [health, runsData, liveData] = await Promise.all([
       fetchJson("/api/health"),
       fetchJson("/api/runs"),
-      fetchJson("/api/presets"),
+      fetchJson("/api/live/status"),
     ]);
-    presetsCache = presetData.presets || [];
-    statusEl.textContent = `已连接 (${health.runs_count} 组孪生实验)`;
+
+    statusEl.textContent = `已连接 (${health.runs_count} 实验 · ${health.active_live_count || 0} 运行中)`;
     statusEl.style.color = "#0f766e";
+
+    const liveSession = (liveData.sessions || []).find((s) => s.status === "running" || s.status === "paused");
+    updateLiveControlButtons(liveSession);
 
     const sel = $("#sp-run-select");
     const prev = sel.value;
@@ -44,19 +119,22 @@ async function refreshServerData() {
       sel.appendChild(opt);
     }
 
-    const targetId = prev && runsData.runs.some((r) => r.id === prev) ? prev : runsData.runs?.[0]?.id;
+    const targetId =
+      liveSession?.run_id ||
+      (prev && runsData.runs.some((r) => r.id === prev) ? prev : runsData.runs?.[0]?.id);
     if (targetId) {
       sel.value = targetId;
-      await loadRunDetails(targetId);
+      await loadRunDetails(targetId, Boolean(liveSession && liveSession.run_id === targetId));
     }
   } catch (err) {
-    statusEl.textContent = `未连接本地服务 (${err.message})`;
+    statusEl.textContent = `未连接本地控制面 (${err.message})`;
     statusEl.style.color = "#b91c1c";
     $("#sp-verdict").textContent = "请先运行 `python -m neurodiff.server` 启动本地观测服务。";
+    updateLiveControlButtons(null);
   }
 }
 
-async function loadRunDetails(runId) {
+async function loadRunDetails(runId, isLiveRun = false) {
   try {
     const run = await fetchJson(`/api/runs/${encodeURIComponent(runId)}`);
     const diag = run.diagnosis || {};
@@ -81,8 +159,30 @@ async function loadRunDetails(runId) {
       div.innerHTML = `<strong>${a.title_zh}</strong>: ${a.detail_zh}`;
       alertsEl.appendChild(div);
     }
+
+    const topRec = (run.recommendations || [])[0] || null;
+    renderTopRecommendation(topRec, isLiveRun || (activeLiveId && activeLiveId === runId));
   } catch (err) {
     $("#sp-verdict").textContent = `加载失败: ${err.message}`;
+  }
+}
+
+function connectSse() {
+  if (sseSource) {
+    sseSource.close();
+    sseSource = null;
+  }
+  try {
+    sseSource = new EventSource(`${serverUrl}/api/events`);
+    const onLiveUpdate = () => {
+      refreshServerData();
+    };
+    sseSource.addEventListener("live_epoch", onLiveUpdate);
+    sseSource.addEventListener("live_intervention", onLiveUpdate);
+    sseSource.addEventListener("ingest_update", onLiveUpdate);
+    sseSource.addEventListener("run_complete", onLiveUpdate);
+  } catch {
+    // Fallback to manual refresh if server offline
   }
 }
 
@@ -119,7 +219,6 @@ async function scanActiveTab() {
       ...keys.map((k) => `${k}: ${result.detected[k].join(", ")}`),
     ];
 
-    // Add quick deterministic sensitivity hint based on detected params
     if (result.detected.mosaic?.some((v) => Number(v) === 0)) {
       lines.push("\n[预警] 检测到 mosaic=0：若存在背景相关性，极易触发 Clever-Hans 捷径陷阱！");
     }
@@ -132,37 +231,26 @@ async function scanActiveTab() {
   }
 }
 
-async function triggerPreset(presetId) {
+async function startLivePreset(presetId) {
   const msgEl = $("#sp-action-msg");
-  const preset = presetsCache.find((p) => p.id === presetId);
-  if (!preset) {
-    msgEl.textContent = "请先连接本地 NeuroDiff 服务。";
-    return;
-  }
-  msgEl.textContent = `正在运行 ${preset.name_zh}...`;
+  msgEl.textContent = `正在启动实时可控训练 (${presetId})...`;
   try {
-    const res = await fetchJson("/api/run-twin", {
+    const res = await fetchJson("/api/live/start", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: preset.name_zh,
-        changed_param: preset.changed_param,
-        baseline: preset.baseline,
-        perturbed: preset.perturbed,
-      }),
+      body: JSON.stringify({ preset_id: presetId, mode: "advisor", epoch_delay_ms: 480 }),
     });
-    msgEl.textContent = `完成：${res.id}`;
+    msgEl.textContent = `⚡ 已启动 ${res.run_id}，可随时中途热调参`;
     await refreshServerData();
-    $("#sp-run-select").value = res.id;
-    await loadRunDetails(res.id);
   } catch (err) {
-    msgEl.textContent = `运行失败: ${err.message}`;
+    msgEl.textContent = `启动失败: ${err.message}`;
   }
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
   await getSettings();
   await refreshServerData();
+  connectSse();
 
   $("#refresh-btn").addEventListener("click", refreshServerData);
   $("#save-url-btn").addEventListener("click", async () => {
@@ -171,10 +259,38 @@ document.addEventListener("DOMContentLoaded", async () => {
     await chrome.runtime.sendMessage({ type: "SAVE_SETTINGS", serverUrl: val, lang: "zh" });
     serverUrl = val;
     await refreshServerData();
+    connectSse();
   });
+
   $("#scan-tab-btn").addEventListener("click", scanActiveTab);
-  $("#sp-run-select").addEventListener("change", (e) => loadRunDetails(e.target.value));
+  $("#sp-run-select").addEventListener("change", (e) => loadRunDetails(e.target.value, e.target.value === activeLiveId));
+
+  $("#sp-pause-btn").addEventListener("click", () => sendControl(activeLivePaused ? "resume" : "pause"));
+  $("#sp-rollback-btn").addEventListener("click", () => sendControl("rollback", {}, "Side panel rollback"));
+  $("#sp-mode-btn").addEventListener("click", () => {
+    const nextMode = activeLiveMode === "autopilot" ? "advisor" : "autopilot";
+    sendControl("set_mode", { mode: nextMode }, `Switched mode to ${nextMode}`);
+  });
+  $("#sp-apply-rec-btn").addEventListener("click", () => {
+    if (!currentTopRec) return;
+    sendControl("apply_recommendation", { rec_id: currentTopRec.id }, currentTopRec.title_zh || "Apply best change");
+  });
+
+  $("#sp-hotpatch-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    await sendControl(
+      "patch_hyperparams",
+      {
+        mosaic: Number($("#sp-hp-mosaic").value),
+        lr0: Number($("#sp-hp-lr0").value),
+        cls_gain: Number($("#sp-hp-cls").value),
+        weight_decay: Number($("#sp-hp-wd").value),
+      },
+      "Side panel manual hot-patch"
+    );
+  });
+
   for (const btn of document.querySelectorAll(".sp-quick-btn")) {
-    btn.addEventListener("click", () => triggerPreset(btn.dataset.preset));
+    btn.addEventListener("click", () => startLivePreset(btn.dataset.preset));
   }
 });

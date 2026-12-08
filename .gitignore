@@ -1,0 +1,15 @@
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# Release build artifacts & plugin staging (distributed via GitHub Releases, kept off main)
+dist/
+release-plugins/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
